@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>პროფილი</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --card-bg: #ffffff; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        
+        /* Navigation Menu */
+        .nav-menu { display: flex; gap: 10px; margin: 0 auto 20px auto; max-width: 800px; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; position: relative; z-index: 50; }
+        .student-nav { display: none; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        /* Dropdown Styles */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+
+        .profile-header { 
+            background: linear-gradient(135deg, var(--primary), #818cf8); 
+            color: white; 
+            padding: 50px 20px; 
+            border-radius: 20px; 
+            text-align: center; 
+            margin-bottom: 30px; 
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+        }
+        
+        .avatar-circle { 
+            width: 130px; height: 130px; 
+            background: white; background-size: cover; background-position: center;
+            border-radius: 50%; 
+            margin: 0 auto 20px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 4rem; color: var(--primary); 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15); 
+            border: 5px solid rgba(255,255,255,0.3);
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .avatar-circle:hover::after { content: 'შეცვლა'; position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.5); color: white; font-size: 0.8rem; padding: 5px; }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .info-card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .info-label { color: #6b7280; font-size: 0.9rem; margin-bottom: 5px; }
+        .info-value { font-size: 1.2rem; font-weight: 700; color: var(--text); }
+        
+        .btn-edit { background: white; color: var(--primary); border: none; padding: 10px 20px; border-radius: 20px; font-weight: bold; cursor: pointer; margin-top: 15px; transition: 0.2s; }
+        .btn-edit:hover { background: #f3f4f6; }
+        .back-btn { text-decoration: none; color: var(--text); font-size: 1.2rem; background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .back-btn:hover { transform: scale(1.1); }
+        
+        #nameInput { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 5px 10px; border-radius: 8px; font-size: 2rem; text-align: center; width: 80%; margin: 0 auto; display: none; }
+        #nameInput::placeholder { color: rgba(255,255,255,0.7); }
+        #nameInput:focus { outline: none; background: rgba(255,255,255,0.3); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="student-nav" id="studentNav">
+            <a href="student_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1 style="margin:0; font-size: 1.5rem; color: var(--text);">პირადი კაბინეტი</h1>
+        </div>
+
+        <div class="nav-menu" id="adminNav">
+            <div class="nav-scroll">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> მთავარი</a>
+                <a href="students_db.html" class="nav-link"><i class="fas fa-users"></i> მოსწავლეები</a>
+                <a href="teacher_assignments.html" class="nav-link"><i class="fas fa-book-open"></i> დავალებები</a>
+                <a href="schedule.html" class="nav-link"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+                <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+            </div>
+            
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+                <div class="dropdown-content">
+                    <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                    <a href="aura_summary.html" class="nav-link"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                    <a href="activity_log.html" class="nav-link"><i class="fas fa-history"></i> აქტივობა</a>
+                    <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                    <a href="profile.html" class="nav-link active"><i class="fas fa-user"></i> პროფილი</a>
+                    <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                    <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-header">
+            <div class="avatar-circle" onclick="document.getElementById('photoInput').click()">
+                <i class="fas fa-user" id="defaultIcon"></i>
+            </div>
+            <input type="file" id="photoInput" hidden accept="image/*" onchange="handlePhoto(this)">
+            
+            <h2 id="pName" style="margin: 0; font-size: 2rem;">User</h2>
+            <input type="text" id="nameInput">
+            <p style="opacity: 0.9;" id="roleText">სისტემის ადმინისტრატორი</p>
+            <button class="btn-edit" onclick="toggleEdit()" id="editBtn"><i class="fas fa-pen"></i> რედაქტირება</button>
+            <button class="btn-edit" onclick="saveProfile()" id="saveBtn" style="display: none; color: #10b981;"><i class="fas fa-save"></i> შენახვა</button>
+        </div>
+
+        <div class="info-grid"><div class="info-card"><div class="info-label">ელ-ფოსტა</div><div class="info-value">lanchavaluka95@gmail.com</div></div><div class="info-card"><div class="info-label">ტელეფონი</div><div class="info-value">579251233</div></div><div class="info-card"><div class="info-label">რეგისტრაციის თარიღი</div><div class="info-value">01 იანვარი, 2024</div></div></div>
+    </div>
+    <script>
+        const currentUser = localStorage.getItem('currentUser');
+        const currentStudent = localStorage.getItem('currentStudent');
+        const activeUser = currentUser || currentStudent;
+        
+        if (!activeUser) window.location.href = "login.html";
+
+        // Role Setup
+        if (currentStudent) {
+            document.getElementById('adminNav').style.display = 'none';
+            document.getElementById('studentNav').style.display = 'flex';
+            document.getElementById('roleText').textContent = 'მოსწავლე';
+        }
+
+        // Load Data
+        const profiles = JSON.parse(localStorage.getItem('userProfiles')) || {};
+        const userProfile = profiles[activeUser] || { name: activeUser, photo: null };
+
+        document.getElementById('pName').textContent = userProfile.name;
+        if (userProfile.photo) {
+            const avatar = document.querySelector('.avatar-circle');
+            avatar.style.backgroundImage = `url(${userProfile.photo})`;
+            document.getElementById('defaultIcon').style.display = 'none';
+        }
+
+        // Edit Functions
+        function toggleEdit() {
+            const nameDisplay = document.getElementById('pName');
+            const nameInput = document.getElementById('nameInput');
+            const editBtn = document.getElementById('editBtn');
+            const saveBtn = document.getElementById('saveBtn');
+
+            nameInput.value = nameDisplay.textContent;
+            nameDisplay.style.display = 'none';
+            nameInput.style.display = 'block';
+            nameInput.focus();
+            
+            editBtn.style.display = 'none';
+            saveBtn.style.display = 'inline-block';
+        }
+
+        function saveProfile() {
+            const newName = document.getElementById('nameInput').value;
+            if (newName) {
+                userProfile.name = newName;
+                profiles[activeUser] = userProfile;
+                localStorage.setItem('userProfiles', JSON.stringify(profiles));
+                
+                // Update UI
+                document.getElementById('pName').textContent = newName;
+                document.getElementById('nameInput').style.display = 'none';
+                document.getElementById('pName').style.display = 'block';
+                document.getElementById('editBtn').style.display = 'inline-block';
+                document.getElementById('saveBtn').style.display = 'none';
+            }
+        }
+
+        function handlePhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64 = e.target.result;
+                    userProfile.photo = base64;
+                    profiles[activeUser] = userProfile;
+                    localStorage.setItem('userProfiles', JSON.stringify(profiles));
+                    
+                    const avatar = document.querySelector('.avatar-circle');
+                    avatar.style.backgroundImage = `url(${base64})`;
+                    document.getElementById('defaultIcon').style.display = 'none';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function toggleDropdown(e) {
+            e.preventDefault();
+            document.querySelector('.dropdown-content').classList.toggle('show');
+        }
+        window.onclick = function(e) {
+            if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

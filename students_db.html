@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>მოსწავლეების ბაზა</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --card-bg: #ffffff; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        /* Navigation Menu */
+        .nav-menu { display: flex; gap: 10px; margin: 0 auto 20px auto; max-width: 800px; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; position: relative; z-index: 50; }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        /* Dropdown Styles */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+
+        .content-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        
+        h1 { margin-top: 0; color: var(--primary); font-size: 1.8rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .search-box { position: relative; margin-bottom: 25px; }
+        .search-input { width: 100%; padding: 15px 20px 15px 50px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 1rem; outline: none; transition: border-color 0.3s; }
+        .search-input:focus { border-color: var(--primary); }
+        .search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: #9ca3af; }
+
+        table { width: 100%; border-collapse: collapse; overflow: hidden; }
+        thead { background: #f8fafc; border-bottom: 2px solid #e2e8f0; }
+        th { text-align: left; padding: 15px; font-weight: 700; color: #475569; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f8fafc; }
+        
+        .status-tag { padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .tag-done { background: #dcfce7; color: #166534; }
+        .tag-not { background: #fee2e2; color: #991b1b; }
+        .tag-unk { background: #f1f5f9; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-menu">
+            <div class="nav-scroll">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> მთავარი</a>
+                <a href="students_db.html" class="nav-link active"><i class="fas fa-users"></i> მოსწავლეები</a>
+                <a href="teacher_assignments.html" class="nav-link"><i class="fas fa-book-open"></i> დავალებები</a>
+                <a href="schedule.html" class="nav-link"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+                <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+            </div>
+            
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+                <div class="dropdown-content">
+                    <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                    <a href="aura_summary.html" class="nav-link"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                    <a href="activity_log.html" class="nav-link"><i class="fas fa-history"></i> აქტივობა</a>
+                    <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> პროფილი</a>
+                    <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                    <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h1><i class="fas fa-database"></i> მოსწავლეების ერთიანი ბაზა</h1>
+            
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="მოძებნეთ მოსწავლე სახელით..." onkeyup="filterTable()">
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table id="dbTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>სახელი და გვარი</th>
+                            <th>დღე</th>
+                            <th>სტატუსი</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (!localStorage.getItem('currentUser')) window.location.href = "login.html";
+        
+        const validNames = [
+            "ლუკა ლანჩავა", "ქეთი ბაიდაური", "ირაკლი გერაძე", "ზურაბ შენგელია", "ნიკა კანკია",
+            "ნიკა ნადირაძე", "დაჩი თეთრაძე", "ბაჩო ბოჯაძე", "დემეტრე ბაკურიძე", "ილია ტაბატაძე",
+            "გიორგი ზოზიაშვილი", "გიორგი კოპალეიშვილი", "გიორგი მეგრელი", "ლუკა ბენდელიანი",
+            "ლუკა ჩოჩუა", "ნიკა ცაავა", "ნინი ჯორბენაძე", "ვატო ტაბატაძე", "თამთა ბიწაძე",
+            "დავით დობორჯგინიძე"
+        ];
+
+        const data = JSON.parse(localStorage.getItem('studentsData')) || {};
+        const tbody = document.querySelector('#dbTable tbody');
+        const currentDay = localStorage.getItem('currentDay');
+        let allRows = [];
+        
+        let displayDay = currentDay;
+        if (currentDay && currentDay.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const [y, m, d] = currentDay.split('-');
+            const months = ['იან', 'თებ', 'მარ', 'აპრ', 'მაი', 'ივნ', 'ივლ', 'აგვ', 'სექ', 'ოქტ', 'ნოე', 'დეკ'];
+            displayDay = `${d} ${months[parseInt(m)-1]} ${y}`;
+        }
+
+        const students = data[currentDay] || [];
+
+        students.forEach(s => {
+            if (!validNames.includes(s.name)) return;
+
+            allRows.push({
+                id: s.id,
+                name: s.name,
+                displayDay: displayDay,
+                status: s.status
+            });
+        });
+
+        // Sort by ID to match the requested order (#1 to #20)
+        allRows.sort((a, b) => a.id - b.id);
+
+        allRows.forEach(s => {
+            let statusClass = s.status === 'done' ? 'tag-done' : (s.status === 'not-done' ? 'tag-not' : 'tag-unk');
+            let statusText = s.status === 'done' ? 'შესრულებული' : (s.status === 'not-done' ? 'შეუსრულებელი' : 'უცნობი');
+            
+            tbody.innerHTML += `<tr><td>#${s.id}</td><td><strong>${s.name}</strong></td><td style="text-transform: capitalize;">${s.displayDay}</td><td><span class="status-tag ${statusClass}">${statusText}</span></td></tr>`;
+        });
+
+        function filterTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toUpperCase();
+            const tr = tbody.getElementsByTagName("tr");
+            for (let i = 0; i < tr.length; i++) {
+                const td = tr[i].getElementsByTagName("td")[1];
+                if (td) {
+                    const txtValue = td.textContent || td.innerText;
+                    tr[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+                }
+            }
+        }
+
+        function toggleDropdown(e) {
+            e.preventDefault();
+            document.querySelector('.dropdown-content').classList.toggle('show');
+        }
+        window.onclick = function(e) {
+            if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

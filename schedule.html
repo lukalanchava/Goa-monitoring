@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ცხრილი</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --card-bg: #ffffff; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* Navigation Menu */
+        .nav-menu { display: flex; gap: 10px; margin: 0 auto 20px auto; max-width: 800px; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; position: relative; z-index: 50; }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        /* Dropdown Styles */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+
+        h1 { text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: var(--text); }
+
+        .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        
+        .day-card { 
+            background: white; 
+            border-radius: 20px; 
+            padding: 25px; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05); 
+            transition: transform 0.3s ease; 
+            border-top: 6px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+        .day-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        
+        .day-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+        .day-icon { color: #e0e7ff; font-size: 3rem; position: absolute; right: -10px; top: -10px; opacity: 0.5; }
+
+        .lesson { 
+            background: #f8fafc; 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-bottom: 12px; 
+            border-left: 4px solid #818cf8;
+            display: flex;
+            flex-direction: column;
+        }
+        .lesson-time { font-size: 0.85rem; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+        .lesson-name { font-weight: 700; color: var(--text); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-menu">
+            <div class="nav-scroll">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> მთავარი</a>
+                <a href="students_db.html" class="nav-link"><i class="fas fa-users"></i> მოსწავლეები</a>
+                <a href="teacher_assignments.html" class="nav-link"><i class="fas fa-book-open"></i> დავალებები</a>
+                <a href="schedule.html" class="nav-link active"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+                <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+            </div>
+            
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+                <div class="dropdown-content">
+                    <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                    <a href="aura_summary.html" class="nav-link"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                    <a href="activity_log.html" class="nav-link"><i class="fas fa-history"></i> აქტივობა</a>
+                    <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> პროფილი</a>
+                    <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                    <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+                </div>
+            </div>
+        </div>
+
+        <h1><i class="fas fa-clock" style="color: var(--primary);"></i> კვირის განრიგი</h1>
+
+        <div class="schedule-grid">
+            <div class="day-card"><i class="fas fa-sun day-icon"></i><div class="day-title">ორშაბათი</div><div class="lesson"><span class="lesson-time">20:00 - 22:00</span><span class="lesson-name">Frontend Development</span></div></div>
+            <div class="day-card"><i class="fas fa-cloud day-icon"></i><div class="day-title">ოთხშაბათი</div><div class="lesson"><span class="lesson-time">20:00 - 22:00</span><span class="lesson-name">Python (Backend)</span></div></div>
+            <div class="day-card"><i class="fas fa-star day-icon"></i><div class="day-title">შაბათი</div><div class="lesson"><span class="lesson-time">20:00 - 22:00</span><span class="lesson-name">Frontend Development</span></div></div>
+        </div>
+    </div>
+    <script>
+        if (!localStorage.getItem('currentUser')) window.location.href = "login.html";
+        function toggleDropdown(e) {
+            e.preventDefault();
+            document.querySelector('.dropdown-content').classList.toggle('show');
+        }
+        window.onclick = function(e) {
+            if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>სიახლეები</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .back-btn { text-decoration: none; color: var(--text); font-size: 1.2rem; background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .back-btn:hover { transform: scale(1.1); }
+        .news-card { background: white; border-radius: 12px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .news-img { width: 100%; height: 150px; background: #ddd; object-fit: cover; }
+        .news-content { padding: 20px; }
+        .news-date { font-size: 0.8rem; color: #888; margin-bottom: 5px; }
+        .news-title { margin: 0 0 10px 0; font-size: 1.2rem; }
+        .read-more { color: var(--primary); text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="student_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1>აკადემიის სიახლეები</h1>
+        </div>
+
+        <div class="news-card">
+            <div class="news-img" style="background: linear-gradient(45deg, #4f46e5, #818cf8);"></div>
+            <div class="news-content">
+                <div class="news-date">20 მაისი, 2024</div>
+                <h3 class="news-title">ჰაკათონი 2024 იწყება!</h3>
+                <p>დარეგისტრირდით და მიიღეთ მონაწილეობა წლის ყველაზე მასშტაბურ ტექნოლოგიურ შეჯიბრში.</p>
+                <a href="#" class="read-more">სრულად ნახვა &rarr;</a>
+            </div>
+        </div>
+
+        <div class="news-card">
+            <div class="news-img" style="background: linear-gradient(45deg, #10b981, #34d399);"></div>
+            <div class="news-content">
+                <div class="news-date">15 მაისი, 2024</div>
+                <h3 class="news-title">ახალი კურსი: Cyber Security</h3>
+                <p>გახდი კიბერუსაფრთხოების სპეციალისტი ჩვენი ახალი პროგრამით.</p>
+                <a href="#" class="read-more">სრულად ნახვა &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <script>if (!localStorage.getItem('currentStudent')) window.location.href = "student_login.html";</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>მოსწავლის კაბინეტი</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { background: white; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h1 { margin: 0; color: var(--primary); }
+        .date-picker { padding: 8px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px; width: 100%; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        .check { color: #10b981; font-weight: bold; }
+        .cross { color: #ef4444; font-weight: bold; }
+        .total-aura { font-size: 1.5rem; font-weight: bold; text-align: right; margin-top: 20px; color: var(--primary); }
+        .logout { color: #ef4444; text-decoration: none; font-weight: bold; border: 1px solid #ef4444; padding: 5px 15px; border-radius: 6px; }
+        .logout:hover { background: #ef4444; color: white; }
+        
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .feature-card { background: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-decoration: none; color: var(--text); transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+        .feature-icon { font-size: 2rem; color: var(--primary); }
+        .profile-pic-small { width: 40px; height: 40px; border-radius: 50%; background-size: cover; background-position: center; display: inline-block; vertical-align: middle; margin-right: 10px; border: 2px solid var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; align-items: center;">
+                <div id="headerProfilePic"></div>
+                <div>გამარჯობა, <strong id="studentName">...</strong></div>
+            </div>
+            <a href="#" onclick="logout()" class="logout">გამოსვლა</a>
+        </div>
+
+        <div class="features-grid">
+            <a href="profile.html" class="feature-card"><i class="fas fa-user-circle feature-icon"></i><span>პროფილი</span></a>
+            <a href="student_homework.html" class="feature-card"><i class="fas fa-book feature-icon"></i><span>დავალებები</span></a>
+            <a href="student_resources.html" class="feature-card"><i class="fas fa-folder-open feature-icon"></i><span>რესურსები</span></a>
+            <a href="student_schedule.html" class="feature-card"><i class="fas fa-calendar-alt feature-icon"></i><span>ცხრილი</span></a>
+            <a href="student_news.html" class="feature-card"><i class="fas fa-newspaper feature-icon"></i><span>სიახლეები</span></a>
+            <a href="student_contact.html" class="feature-card"><i class="fas fa-envelope feature-icon"></i><span>კონტაქტი</span></a>
+        </div>
+
+        <div class="card">
+            <h2>ჩემი შეფასებები</h2>
+            <input type="date" id="dateSelect" class="date-picker" onchange="loadData()">
+            
+            <div id="content">
+                <table id="evalTable">
+                    <thead><tr><th>კრიტერიუმი</th><th>სტატუსი</th></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+                <div class="total-aura">დღიური აურა: <span id="auraValue">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentStudent = localStorage.getItem('currentStudent');
+        if (!currentStudent) window.location.href = "student_login.html";
+        
+        // Load Profile Data
+        const profiles = JSON.parse(localStorage.getItem('userProfiles')) || {};
+        const userProfile = profiles[currentStudent] || { name: currentStudent };
+        
+        document.getElementById('studentName').textContent = userProfile.name;
+        
+        if (userProfile.photo) {
+            document.getElementById('headerProfilePic').className = 'profile-pic-small';
+            document.getElementById('headerProfilePic').style.backgroundImage = `url(${userProfile.photo})`;
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateSelect').value = today;
+
+        const criteria = [
+            "დასწრება", "კამერა", "აქტიურობა", 
+            "პასუხი N1", "პასუხი N2", "პასუხი N3", "პასუხი N4", 
+            "დახმარება", "Class Work 1", "Class Work 2", "Class Work 3"
+        ];
+
+        loadData();
+
+        function loadData() {
+            const date = document.getElementById('dateSelect').value;
+            const allData = JSON.parse(localStorage.getItem('studentsData')) || {};
+            const dayData = allData[date] || [];
+            const studentData = dayData.find(s => s.name === currentStudent);
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            if (studentData && studentData.evaluation) {
+                criteria.forEach((crit, index) => {
+                    const val = studentData.evaluation[index];
+                    let status = '-';
+                    if (val === 'v') status = '<span class="check"><i class="fas fa-check"></i> (15)</span>';
+                    if (val === 'x') status = '<span class="cross"><i class="fas fa-times"></i> (0)</span>';
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td>${crit}</td><td>${status}</td>`;
+                    tbody.appendChild(tr);
+                });
+                document.getElementById('auraValue').textContent = studentData.totalAura || 0;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:#888;">ამ დღეს მონაცემები არ მოიძებნა</td></tr>';
+                document.getElementById('auraValue').textContent = 0;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('currentStudent');
+            window.location.href = "student_login.html";
+        }
+    </script>
+</body>
+</html>

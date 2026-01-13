@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ცხრილი</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .back-btn { text-decoration: none; color: var(--text); font-size: 1.2rem; background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .back-btn:hover { transform: scale(1.1); }
+        .day-card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .day-name { font-weight: bold; font-size: 1.1rem; color: var(--primary); }
+        .lesson-info { text-align: right; }
+        .time { color: #666; font-size: 0.9rem; }
+        .location { font-size: 0.8rem; color: #9ca3af; margin-top: 2px; }
+        .badge { background: #e0e7ff; color: var(--primary); padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; margin-left: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="student_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1>გაკვეთილების ცხრილი</h1>
+        </div>
+
+        <div class="day-card">
+            <div class="day-name">ორშაბათი</div>
+            <div class="lesson-info"><div>Frontend Development <span class="badge">Online</span></div><div class="time"><i class="far fa-clock"></i> 20:00 - 22:00</div><div class="location">Zoom Meeting</div></div>
+        </div>
+        <div class="day-card">
+            <div class="day-name">ოთხშაბათი</div>
+            <div class="lesson-info"><div>Python (Backend) <span class="badge">Online</span></div><div class="time"><i class="far fa-clock"></i> 20:00 - 22:00</div><div class="location">Zoom Meeting</div></div>
+        </div>
+        <div class="day-card">
+            <div class="day-name">შაბათი</div>
+            <div class="lesson-info"><div>Frontend Development <span class="badge">Online</span></div><div class="time"><i class="far fa-clock"></i> 20:00 - 22:00</div><div class="location">Zoom Meeting</div></div>
+        </div>
+    </div>
+    <script>if (!localStorage.getItem('currentStudent')) window.location.href = "student_login.html";</script>
+</body>
+</html>

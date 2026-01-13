@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>გაკვეთილის მონიტორინგი</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+            transition: background 0.3s;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header-bar {
+            background: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-badge {
+            background: #f59e0b;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .day-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .day-select:focus {
+            border-color: var(--primary);
+        }
+
+        .logout-btn {
+            color: var(--danger);
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid var(--danger);
+            padding: 6px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Main Content */
+        h1 {
+            text-align: center;
+            color: var(--text);
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* Add Student Section */
+        .add-student-form {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .add-input:focus {
+            border-color: var(--primary);
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Student List */
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .student-card {
+            background: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .student-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .student-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-unknown { background: #f3f4f6; color: var(--text-light); }
+        .status-done { background: #d1fae5; color: #065f46; }
+        .status-not-done { background: #fee2e2; color: #991b1b; }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .btn-check { background: #ecfdf5; color: var(--success); }
+        .btn-check:hover { background: var(--success); color: white; }
+
+        .btn-cross { background: #fef2f2; color: var(--danger); }
+        .btn-cross:hover { background: var(--danger); color: white; }
+
+        .btn-delete { background: transparent; color: #9ca3af; margin-left: 10px; }
+        .btn-delete:hover { color: var(--danger); background: #fef2f2; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header-bar { flex-direction: column; align-items: stretch; text-align: center; }
+            .user-info { justify-content: center; margin-bottom: 10px; }
+            .student-card { flex-direction: column; gap: 15px; text-align: center; }
+            .student-info { flex-direction: column; }
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            display: flex;
+            gap: 10px;
+            margin: 0 auto 20px auto;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            align-items: center;
+            position: relative;
+            z-index: 50;
+        }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link {
+            text-decoration: none;
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Dropdown Styles */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+        .profile-pic-small { width: 30px; height: 30px; border-radius: 50%; background-size: cover; background-position: center; margin-right: 8px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-menu">
+        <div class="nav-scroll">
+            <a href="index.html" class="nav-link active"><i class="fas fa-home"></i> მთავარი</a>
+            <a href="students_db.html" class="nav-link"><i class="fas fa-users"></i> მოსწავლეები</a>
+            <a href="teacher_assignments.html" class="nav-link"><i class="fas fa-book-open"></i> დავალებები</a>
+            <a href="schedule.html" class="nav-link"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+            <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+        </div>
+        
+        <div class="dropdown">
+            <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+            <div class="dropdown-content">
+                <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                <a href="aura_summary.html" class="nav-link"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                <a href="activity_log.html" class="nav-link"><i class="fas fa-history"></i> აქტივობა</a>
+                <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> პროფილი</a>
+                <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-bar">
+        <div class="user-info">
+            <div id="adminProfilePic"></div>
+            <span>მომხმარებელი: <strong id="displayUser">...</strong></span>
+            <span class="admin-badge">ADMIN</span>
+        </div>
+        
+        <input type="date" id="daySelect" class="day-select" onchange="changeDay()">
+
+        <a href="#" onclick="logout()" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i> გამოსვლა
+        </a>
+    </div>
+
+    <h1 id="pageTitle">ორშაბათის გაკვეთილი</h1>
+
+    <div id="studentList" class="student-list">
+        <!-- Students will be injected here -->
+    </div>
+</div>
+
+<script>
+    // --- Authentication Check ---
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) {
+        window.location.href = "login.html";
+    } else {
+        // Load Profile Data
+        const profiles = JSON.parse(localStorage.getItem('userProfiles')) || {};
+        const userProfile = profiles[currentUser] || { name: currentUser };
+        
+        document.getElementById('displayUser').textContent = userProfile.name;
+        
+        if (userProfile.photo) {
+            const pic = document.getElementById('adminProfilePic');
+            pic.className = 'profile-pic-small';
+            pic.style.backgroundImage = `url(${userProfile.photo})`;
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('currentUser');
+        window.location.href = "login.html";
+    }
+
+    // --- Data Management ---
+    // Default data structure if nothing is saved
+    const defaultStudents = [
+        { id: 1, name: "ლუკა ლანჩავა", status: "unknown" },
+        { id: 2, name: "ქეთი ბაიდაური", status: "unknown" },
+        { id: 3, name: "ირაკლი გერაძე", status: "unknown" },
+        { id: 4, name: "ზურაბ შენგელია", status: "unknown" },
+        { id: 5, name: "ნიკა კანკია", status: "unknown" },
+        { id: 6, name: "ნიკა ნადირაძე", status: "unknown" },
+        { id: 7, name: "დაჩი თეთრაძე", status: "unknown" },
+        { id: 8, name: "ბაჩო ბოჯაძე", status: "unknown" },
+        { id: 9, name: "დემეტრე ბაკურიძე", status: "unknown" },
+        { id: 10, name: "ილია ტაბატაძე", status: "unknown" },
+        { id: 11, name: "გიორგი ზოზიაშვილი", status: "unknown" },
+        { id: 12, name: "გიორგი კოპალეიშვილი", status: "unknown" },
+        { id: 13, name: "გიორგი მეგრელი", status: "unknown" },
+        { id: 14, name: "ლუკა ბენდელიანი", status: "unknown" },
+        { id: 15, name: "ლუკა ჩოჩუა", status: "unknown" },
+        { id: 16, name: "ნიკა ცაავა", status: "unknown" },
+        { id: 17, name: "ნინი ჯორბენაძე", status: "unknown" },
+        { id: 18, name: "ვატო ტაბატაძე", status: "unknown" },
+        { id: 19, name: "თამთა ბიწაძე", status: "unknown" },
+        { id: 20, name: "დავით დობორჯგინიძე", status: "unknown" }
+    ];
+
+    const todayDate = new Date();
+    const todayStr = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`;
+    let currentDay = localStorage.getItem('currentDay') || todayStr;
+    let studentsData = JSON.parse(localStorage.getItem('studentsData')) || {};
+
+    function ensureConsistency() {
+        if (!studentsData[currentDay]) {
+            studentsData[currentDay] = JSON.parse(JSON.stringify(defaultStudents));
+        } else {
+            // სია ზუსტად დაემთხვეს defaultStudents-ს (20 მოსწავლე)
+            const newDayData = [];
+            defaultStudents.forEach(ds => {
+                const existing = studentsData[currentDay].find(s => s.id === ds.id);
+                // ვინახავთ არსებულ სტატუსს/შეფასებას თუ მოსწავლე უკვე იყო, სხვა შემთხვევაში ვქმნით ახალს
+                const student = existing ? { ...existing, name: ds.name } : JSON.parse(JSON.stringify(ds));
+                newDayData.push(student);
+            });
+            studentsData[currentDay] = newDayData;
+            saveData();
+        }
+    }
+
+    ensureConsistency();
+
+    // --- UI Rendering ---
+    const daySelect = document.getElementById('daySelect');
+    daySelect.value = currentDay;
+    updateTitle();
+    renderStudents();
+
+    function changeDay() {
+        currentDay = daySelect.value;
+        localStorage.setItem('currentDay', currentDay);
+        
+        ensureConsistency(); // სიის განახლება/გასწორება თარიღის შეცვლისას
+        
+        updateTitle();
+        renderStudents();
+    }
+
+    function updateTitle() {
+        const months = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+        
+        if (currentDay.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const [y, m, d] = currentDay.split('-').map(Number);
+            document.getElementById('pageTitle').textContent = `${d} ${months[m-1]}, ${y} - გაკვეთილი`;
+        } else {
+            // ძველი მონაცემებისთვის (მაგ: 'monday')
+            document.getElementById('pageTitle').textContent = `${currentDay} - გაკვეთილი`;
+        }
+    }
+
+    function renderStudents() {
+        const list = document.getElementById('studentList');
+        list.innerHTML = '';
+        
+        const students = studentsData[currentDay];
+
+        students.forEach(student => {
+            const card = document.createElement('div');
+            card.className = 'student-card';
+            
+            let statusText = 'უცნობია';
+            let statusClass = 'status-unknown';
+            
+            if (student.status === 'done') {
+                statusText = 'შეასრულა';
+                statusClass = 'status-done';
+            } else if (student.status === 'not-done') {
+                statusText = 'არ შეასრულა';
+                statusClass = 'status-not-done';
+            }
+
+            card.innerHTML = `
+                <div class="student-info" onclick="window.location.href='student_evaluation.html?id=${student.id}&date=${currentDay}'" style="cursor: pointer;" title="შეფასება">
+                    <span class="student-name">${student.name}</span>
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                </div>
+            `;
+            list.appendChild(card);
+        });
+        
+        saveData();
+    }
+
+    // --- Actions ---
+    function updateStatus(id, status) {
+        const student = studentsData[currentDay].find(s => s.id === id);
+        if (student) {
+            student.status = status;
+            logActivity('სტატუსის შეცვლა', `${student.name} - ${status === 'done' ? 'შეასრულა' : 'არ შეასრულა'}`);
+            renderStudents();
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('studentsData', JSON.stringify(studentsData));
+    }
+
+    function logActivity(action, details) {
+        const logs = JSON.parse(localStorage.getItem('activityLogs')) || [];
+        logs.unshift({
+            timestamp: new Date().toLocaleString('ka-GE'),
+            user: localStorage.getItem('currentUser'),
+            action: action,
+            details: details
+        });
+        if (logs.length > 100) logs.pop(); // Keep last 100
+        localStorage.setItem('activityLogs', JSON.stringify(logs));
+    }
+
+    function toggleDropdown(e) {
+        e.preventDefault();
+        document.querySelector('.dropdown-content').classList.toggle('show');
+    }
+    window.onclick = function(e) {
+        if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) {
+            const dropdowns = document.getElementsByClassName("dropdown-content");
+            for (let i = 0; i < dropdowns.length; i++) {
+                if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

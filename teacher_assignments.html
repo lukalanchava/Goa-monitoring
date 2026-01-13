@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>დავალებები და რესურსები</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --card-bg: #ffffff; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 1000px; margin: 0 auto; }
+        
+        /* Nav */
+        .nav-menu { display: flex; gap: 10px; margin: 0 auto 20px auto; max-width: 800px; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; position: relative; z-index: 50; }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        /* Dropdown */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+
+        /* Page Specific */
+        .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media(max-width: 768px) { .grid-container { grid-template-columns: 1fr; } }
+        
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        h2 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #f3f4f6; padding-bottom: 10px; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+        
+        .btn-add { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn-add:hover { background: #4338ca; }
+
+        .item-list { margin-top: 20px; }
+        .item { background: #f9fafb; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--primary); position: relative; }
+        .item h3 { margin: 0 0 5px 0; font-size: 1rem; }
+        .item p { margin: 0; color: #666; font-size: 0.9rem; }
+        .item-meta { font-size: 0.8rem; color: #999; margin-top: 5px; }
+        .btn-delete { position: absolute; top: 10px; right: 10px; color: #ef4444; background: none; border: none; cursor: pointer; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-menu">
+            <div class="nav-scroll">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> მთავარი</a>
+                <a href="students_db.html" class="nav-link"><i class="fas fa-users"></i> მოსწავლეები</a>
+                <a href="teacher_assignments.html" class="nav-link active"><i class="fas fa-book-open"></i> დავალებები</a>
+                <a href="schedule.html" class="nav-link"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+                <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+            </div>
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+                <div class="dropdown-content">
+                    <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                    <a href="aura_summary.html" class="nav-link"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                    <a href="activity_log.html" class="nav-link"><i class="fas fa-history"></i> აქტივობა</a>
+                    <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> პროფილი</a>
+                    <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                    <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <!-- Homework Section -->
+            <div class="card">
+                <h2><i class="fas fa-book"></i> ახალი დავალება</h2>
+                <form id="hwForm" onsubmit="addHomework(event)">
+                    <div class="form-group">
+                        <label>საგანი</label>
+                        <select id="hwSubject" required>
+                            <option value="Python">Python</option>
+                            <option value="Web Dev">Web Development</option>
+                            <option value="Algorithms">Algorithms</option>
+                            <option value="Design">Design</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>სათაური</label>
+                        <input type="text" id="hwTitle" required placeholder="მაგ: ფუნქციები">
+                    </div>
+                    <div class="form-group">
+                        <label>აღწერა</label>
+                        <textarea id="hwDesc" rows="3" placeholder="დავალების პირობა..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>ვადა</label>
+                        <input type="date" id="hwDate" required>
+                    </div>
+                    <button type="submit" class="btn-add">დამატება</button>
+                </form>
+                <div id="hwList" class="item-list"></div>
+            </div>
+
+            <!-- Resources Section -->
+            <div class="card">
+                <h2><i class="fas fa-folder-open"></i> რესურსის ატვირთვა</h2>
+                <form id="resForm" onsubmit="addResource(event)">
+                    <div class="form-group">
+                        <label>კატეგორია</label>
+                        <select id="resCategory" required>
+                            <option value="პროგრამირება">პროგრამირება</option>
+                            <option value="დიზაინი">დიზაინი</option>
+                            <option value="დამატებითი">დამატებითი</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>სათაური</label>
+                        <input type="text" id="resTitle" required placeholder="მაგ: წიგნი PDF">
+                    </div>
+                    <div class="form-group">
+                        <label>ტიპი</label>
+                        <select id="resType">
+                            <option value="link">ბმული (Link)</option>
+                            <option value="image">ფოტო (URL)</option>
+                            <option value="video">ვიდეო (URL)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ბმული / URL</label>
+                        <input type="url" id="resUrl" required placeholder="https://...">
+                    </div>
+                    <button type="submit" class="btn-add">ატვირთვა</button>
+                </form>
+                <div id="resList" class="item-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (!localStorage.getItem('currentUser')) window.location.href = "login.html";
+        let homeworks = JSON.parse(localStorage.getItem('homeworkData')) || [];
+        let resources = JSON.parse(localStorage.getItem('resourcesData')) || [];
+        renderHomework(); renderResources();
+
+        function addHomework(e) {
+            e.preventDefault();
+            const hw = { id: Date.now(), subject: document.getElementById('hwSubject').value, title: document.getElementById('hwTitle').value, desc: document.getElementById('hwDesc').value, date: document.getElementById('hwDate').value };
+            homeworks.unshift(hw); localStorage.setItem('homeworkData', JSON.stringify(homeworks));
+            document.getElementById('hwForm').reset(); renderHomework();
+        }
+        function renderHomework() {
+            const list = document.getElementById('hwList'); list.innerHTML = '';
+            homeworks.forEach(hw => {
+                list.innerHTML += `<div class="item" style="border-left-color: var(--primary)"><button class="btn-delete" onclick="deleteHw(${hw.id})"><i class="fas fa-times"></i></button><h3>${hw.subject}: ${hw.title}</h3><p>${hw.desc}</p><div class="item-meta"><i class="far fa-clock"></i> ვადა: ${hw.date}</div></div>`;
+            });
+        }
+        function deleteHw(id) { if(confirm('წავშალოთ?')) { homeworks = homeworks.filter(h => h.id !== id); localStorage.setItem('homeworkData', JSON.stringify(homeworks)); renderHomework(); } }
+
+        function addResource(e) {
+            e.preventDefault();
+            const res = { id: Date.now(), category: document.getElementById('resCategory').value, title: document.getElementById('resTitle').value, type: document.getElementById('resType').value, url: document.getElementById('resUrl').value };
+            resources.unshift(res); localStorage.setItem('resourcesData', JSON.stringify(resources));
+            document.getElementById('resForm').reset(); renderResources();
+        }
+        function renderResources() {
+            const list = document.getElementById('resList'); list.innerHTML = '';
+            resources.forEach(r => {
+                let icon = r.type === 'image' ? 'fa-image' : (r.type === 'video' ? 'fa-video' : 'fa-link');
+                list.innerHTML += `<div class="item" style="border-left-color: #10b981"><button class="btn-delete" onclick="deleteRes(${r.id})"><i class="fas fa-times"></i></button><h3><i class="fas ${icon}"></i> ${r.title}</h3><p>${r.category}</p><a href="${r.url}" target="_blank" style="font-size:0.8rem; color:var(--primary)">ნახვა</a></div>`;
+            });
+        }
+        function deleteRes(id) { if(confirm('წავშალოთ?')) { resources = resources.filter(r => r.id !== id); localStorage.setItem('resourcesData', JSON.stringify(resources)); renderResources(); } }
+        
+        function toggleDropdown(e) { e.preventDefault(); document.querySelector('.dropdown-content').classList.toggle('show'); }
+        window.onclick = function(e) { if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) { const d = document.getElementsByClassName("dropdown-content"); for (let i = 0; i < d.length; i++) { if (d[i].classList.contains('show')) d[i].classList.remove('show'); } } }
+    </script>
+</body>
+</html>

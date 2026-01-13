@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>კონტაქტი</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .back-btn { text-decoration: none; color: var(--text); font-size: 1.2rem; background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .back-btn:hover { transform: scale(1.1); }
+        .contact-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 15px; display: flex; align-items: center; gap: 15px; }
+        .icon-box { width: 50px; height: 50px; background: #e0e7ff; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .contact-info h3 { margin: 0 0 5px 0; font-size: 1rem; }
+        .contact-info p { margin: 0; color: #666; }
+        .contact-form { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 30px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .btn-send { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="student_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1>დაგვიკავშირდით</h1>
+        </div>
+
+        <div class="contact-card">
+            <div class="icon-box"><i class="fas fa-envelope"></i></div>
+            <div class="contact-info"><h3>ელ-ფოსტა</h3><p>lanchavaluka95@gmail.com</p></div>
+        </div>
+        <div class="contact-card">
+            <div class="icon-box"><i class="fas fa-phone"></i></div>
+            <div class="contact-info"><h3>ტელეფონი</h3><p>579251233</p></div>
+        </div>
+        <div class="contact-card">
+            <div class="icon-box"><i class="fab fa-facebook-messenger"></i></div>
+            <div class="contact-info"><h3>Messenger</h3><p>Academy Support</p></div>
+        </div>
+
+        <div class="contact-form">
+            <h3>მოგვწერეთ პირდაპირ</h3>
+            <div class="form-group">
+                <label>თემა</label>
+                <input type="text" placeholder="მაგ: დავალების შესახებ">
+            </div>
+            <div class="form-group">
+                <label>შეტყობინება</label>
+                <textarea rows="4" placeholder="თქვენი შეტყობინება..."></textarea>
+            </div>
+            <button class="btn-send" onclick="alert('შეტყობინება გაიგზავნა!')">გაგზავნა</button>
+        </div>
+    </div>
+    <script>if (!localStorage.getItem('currentStudent')) window.location.href = "student_login.html";</script>
+</body>
+</html>

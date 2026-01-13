@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>რესურსები</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .back-btn { text-decoration: none; color: var(--text); font-size: 1.2rem; background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .back-btn:hover { transform: scale(1.1); }
+        .resource-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .resource-card { background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); transition: transform 0.2s; text-decoration: none; color: var(--text); }
+        .resource-card:hover { transform: translateY(-3px); }
+        .res-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+        .res-title { font-weight: bold; display: block; }
+        .section-title { margin-top: 30px; margin-bottom: 15px; font-size: 1.2rem; color: #4b5563; border-bottom: 2px solid #e5e7eb; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="student_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1>სასწავლო რესურსები</h1>
+        </div>
+
+        <div id="resourcesContainer"></div>
+    </div>
+    <script>
+        if (!localStorage.getItem('currentStudent')) window.location.href = "student_login.html";
+
+        const resources = JSON.parse(localStorage.getItem('resourcesData')) || [];
+        const container = document.getElementById('resourcesContainer');
+
+        if (resources.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#666;">რესურსები არ არის ატვირთული.</p>';
+        } else {
+            // Group by category
+            const grouped = resources.reduce((acc, r) => {
+                (acc[r.category] = acc[r.category] || []).push(r);
+                return acc;
+            }, {});
+
+            for (const [category, items] of Object.entries(grouped)) {
+                let html = `<div class="section-title">${category}</div><div class="resource-grid">`;
+                items.forEach(r => {
+                    let icon = 'fa-link';
+                    if(r.type === 'image') icon = 'fa-image';
+                    if(r.type === 'video') icon = 'fa-video';
+                    html += `<a href="${r.url}" target="_blank" class="resource-card"><i class="fas ${icon} res-icon"></i><span class="res-title">${r.title}</span></a>`;
+                });
+                html += `</div>`;
+                container.innerHTML += html;
+            }
+        }
+    </script>
+</body>
+</html>

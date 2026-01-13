@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ავტორიზაცია</title>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text: #1f2937;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-gradient);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 { text-align: center; color: var(--text); margin-bottom: 1.5rem; font-weight: 700; }
+
+        .form-group { margin-bottom: 1.25rem; }
+        
+        label { display: block; margin-bottom: 0.5rem; color: #4b5563; font-size: 0.875rem; font-weight: 500; }
+        
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-size: 1rem;
+        }
+        
+        input:focus { border-color: var(--primary); }
+
+        button {
+            width: 100%;
+            padding: 0.875rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        
+        button:hover { background-color: var(--primary-hover); }
+        button:active { transform: scale(0.98); }
+
+        .alert { 
+            padding: 0.75rem; 
+            border-radius: 6px; 
+            font-size: 0.875rem; 
+            text-align: center; 
+            margin-bottom: 1rem;
+        }
+        .error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .info { background-color: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .switch-link { display: block; text-align: center; margin-top: 15px; color: #6b7280; text-decoration: none; font-size: 0.9rem; }
+        .switch-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2>მასწავლებლის ავტორიზაცია</h2>
+        
+        <div id="error-msg" class="alert error" style="display: none;"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">მომხმარებელი</label>
+                <input type="text" id="username" name="username" placeholder="მომხმარებელი" required autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">პაროლი</label>
+                <input type="password" id="password" name="password" placeholder="პაროლი" required>
+            </div>
+            
+            <button type="submit">შესვლა</button>
+        </form>
+
+        <form id="changePassForm" style="display: none;">
+            <div class="form-group">
+                <label>მომხმარებელი</label>
+                <input type="text" id="cp_username" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>ძველი პაროლი</label>
+                <input type="password" id="cp_old_pass" required>
+            </div>
+            <div class="form-group">
+                <label>ახალი პაროლი</label>
+                <input type="password" id="cp_new_pass" required>
+            </div>
+            <button type="submit" style="background-color: #10b981;">შეცვლა</button>
+            <button type="button" onclick="toggleForms()" style="background: transparent; color: #666; margin-top: 10px; border: 1px solid #ddd;">უკან დაბრუნება</button>
+        </form>
+
+        <div id="linksContainer">
+            <a href="#" onclick="toggleForms()" class="switch-link" style="color: var(--primary);">პაროლის შეცვლა</a>
+            <a href="student_login.html" class="switch-link">მოსწავლის შესასვლელი</a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Admin Credentials
+        const defaultAdmins = {
+            "luka gurgenidze": "goa667",
+            "luka lanchava": "goa667",
+            "giorgi varadashvili": "goa667"
+        };
+        
+        const storedAdmins = JSON.parse(localStorage.getItem('adminCredentials')) || {};
+        let updated = false;
+        for (const [user, pass] of Object.entries(defaultAdmins)) {
+            if (!storedAdmins[user]) {
+                storedAdmins[user] = pass;
+                updated = true;
+            }
+        }
+        if (updated || !localStorage.getItem('adminCredentials')) {
+            localStorage.setItem('adminCredentials', JSON.stringify(storedAdmins));
+        }
+
+        function toggleForms() {
+            const loginForm = document.getElementById('loginForm');
+            const cpForm = document.getElementById('changePassForm');
+            const links = document.getElementById('linksContainer');
+            const title = document.querySelector('h2');
+            const errorMsg = document.getElementById('error-msg');
+            
+            errorMsg.style.display = 'none';
+            
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                cpForm.style.display = 'none';
+                links.style.display = 'block';
+                title.textContent = 'მასწავლებლის ავტორიზაცია';
+            } else {
+                loginForm.style.display = 'none';
+                cpForm.style.display = 'block';
+                links.style.display = 'none';
+                title.textContent = 'პაროლის შეცვლა';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            const admins = JSON.parse(localStorage.getItem('adminCredentials'));
+
+            if (admins[user] && admins[user] === pass) {
+                localStorage.setItem('currentUser', user); // ვინახავთ მომხმარებელს
+                window.location.href = "index.html"; // გადავდივართ მთავარ გვერდზე
+            } else {
+                errorMsg.textContent = "არასწორი სახელი ან პაროლი";
+                errorMsg.style.display = "block";
+            }
+        });
+
+        document.getElementById('changePassForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('cp_username').value.trim();
+            const oldPass = document.getElementById('cp_old_pass').value;
+            const newPass = document.getElementById('cp_new_pass').value;
+            const errorMsg = document.getElementById('error-msg');
+
+            const admins = JSON.parse(localStorage.getItem('adminCredentials'));
+
+            if (admins[user] && admins[user] === oldPass) {
+                admins[user] = newPass;
+                localStorage.setItem('adminCredentials', JSON.stringify(admins));
+                alert('პაროლი წარმატებით შეიცვალა!');
+                toggleForms();
+                document.getElementById('changePassForm').reset();
+            } else {
+                errorMsg.textContent = "ძველი პაროლი ან მომხმარებელი არასწორია";
+                errorMsg.style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>

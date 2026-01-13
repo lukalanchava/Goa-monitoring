@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>აქტივობის ისტორია</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --card-bg: #ffffff; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        
+        /* Navigation Menu */
+        .nav-menu { display: flex; gap: 10px; margin: 0 auto 20px auto; max-width: 800px; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; position: relative; z-index: 50; }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        /* Dropdown Styles */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+
+        .timeline { position: relative; padding-left: 40px; }
+        .timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 3px; background: #e5e7eb; border-radius: 2px; }
+        
+        .log-entry { 
+            position: relative; 
+            margin-bottom: 30px; 
+            background: white; 
+            padding: 20px 25px; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+            transition: transform 0.2s;
+        }
+        .log-entry:hover { transform: translateX(5px); }
+        
+        .log-entry::after { 
+            content: ''; position: absolute; left: -39px; top: 25px; 
+            width: 16px; height: 16px; 
+            background: var(--primary); 
+            border: 4px solid #f3f4f6; 
+            border-radius: 50%; 
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .log-header { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
+        .log-action { font-weight: 700; color: var(--primary); font-size: 1.1rem; }
+        .log-time { font-size: 0.85rem; color: #9ca3af; background: #f9fafb; padding: 4px 10px; border-radius: 20px; }
+        .log-details { color: #4b5563; line-height: 1.5; }
+        .log-user { margin-top: 10px; font-size: 0.85rem; color: #6b7280; font-style: italic; display: flex; align-items: center; gap: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-menu">
+            <div class="nav-scroll">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> მთავარი</a>
+                <a href="students_db.html" class="nav-link"><i class="fas fa-users"></i> მოსწავლეები</a>
+                <a href="teacher_assignments.html" class="nav-link"><i class="fas fa-book-open"></i> დავალებები</a>
+                <a href="schedule.html" class="nav-link"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+                <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+            </div>
+            
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+                <div class="dropdown-content">
+                    <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                    <a href="aura_summary.html" class="nav-link"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                    <a href="activity_log.html" class="nav-link active"><i class="fas fa-history"></i> აქტივობა</a>
+                    <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> პროფილი</a>
+                    <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                    <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+                </div>
+            </div>
+        </div>
+
+        <h1 style="margin-bottom: 30px;">სისტემური აქტივობა</h1>
+        <div id="logList" class="timeline"></div>
+    </div>
+
+    <script>
+        if (!localStorage.getItem('currentUser')) window.location.href = "login.html";
+        const logs = JSON.parse(localStorage.getItem('activityLogs')) || [];
+        const list = document.getElementById('logList');
+        
+        if(logs.length === 0) {
+            list.innerHTML = '<div style="padding:20px; text-align:center; color:#666;">ისტორია ცარიელია</div>';
+        } else {
+            logs.forEach(log => {
+                list.innerHTML += `
+                    <div class="log-entry">
+                        <div class="log-header"><span class="log-action">${log.action}</span><span class="log-time">${log.timestamp}</span></div>
+                        <div class="log-details">${log.details}</div>
+                        <div class="log-user"><i class="fas fa-user-circle"></i> ${log.user}</div>
+                    </div>`;
+            });
+        }
+
+        function toggleDropdown(e) {
+            e.preventDefault();
+            document.querySelector('.dropdown-content').classList.toggle('show');
+        }
+        window.onclick = function(e) {
+            if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

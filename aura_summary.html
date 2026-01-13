@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>აურების შეჯამება</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --card-bg: #ffffff; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* Nav Menu Styles */
+        .nav-menu { display: flex; gap: 10px; margin: 0 auto 20px auto; max-width: 800px; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; position: relative; z-index: 50; }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        /* Dropdown */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown:hover .dropdown-content { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+
+        .summary-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+        
+        .btn-pdf { background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .btn-pdf:hover { background: #dc2626; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+        th, td { border: 1px solid #e5e7eb; padding: 4px; text-align: center; }
+        th { background: #f9fafb; color: #4b5563; font-weight: 700; }
+        td:first-child, th:first-child { text-align: left; font-weight: 600; min-width: 100px; }
+        .total-col { background: #eff6ff; font-weight: 800; color: var(--primary); }
+        .month-total-col { background: #f0fdf4; font-weight: 800; color: #15803d; }
+        
+        .check-icon { color: #10b981; font-weight: bold; }
+        .cross-icon { color: #ef4444; font-weight: bold; }
+
+        /* Top 3 Styles */
+        .top-students-card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); margin-bottom: 30px; display: none; }
+        .leaders-grid { display: flex; justify-content: center; gap: 30px; align-items: flex-end; margin-top: 20px; padding-bottom: 10px; }
+        .leader-card { background: #fff; padding: 15px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; width: 180px; position: relative; transition: transform 0.3s; }
+        .leader-card:hover { transform: translateY(-5px); }
+        .leader-card.rank-1 { order: 2; transform: scale(1.15); border: 2px solid #ffd700; z-index: 2; background: linear-gradient(to bottom, #fff, #fffdf0); }
+        .leader-card.rank-2 { order: 1; border: 2px solid #c0c0c0; }
+        .leader-card.rank-3 { order: 3; border: 2px solid #cd7f32; }
+        .leader-icon { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+        .leader-name { font-weight: bold; color: var(--text); margin-bottom: 5px; font-size: 1.1rem; }
+        .leader-score { color: var(--primary); font-weight: 800; font-size: 1.3rem; }
+        .crown { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); font-size: 2.5rem; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-menu">
+            <div class="nav-scroll">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> მთავარი</a>
+                <a href="students_db.html" class="nav-link"><i class="fas fa-users"></i> მოსწავლეები</a>
+                <a href="teacher_assignments.html" class="nav-link"><i class="fas fa-book-open"></i> დავალებები</a>
+                <a href="schedule.html" class="nav-link"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+                <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+            </div>
+            
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+                <div class="dropdown-content">
+                    <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                    <a href="aura_summary.html" class="nav-link active"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                    <a href="activity_log.html" class="nav-link"><i class="fas fa-history"></i> აქტივობა</a>
+                    <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> პროფილი</a>
+                    <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                    <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="top-students-card" id="topStudentsCard">
+            <h2 style="text-align: center; color: var(--primary); margin-top: 0;">🏆 თვის ლიდერები</h2>
+            <div class="leaders-grid" id="leadersGrid"></div>
+        </div>
+
+        <div class="summary-card" id="pdfContent">
+            <div class="header-row">
+                <div>
+                    <h1>აურების შეჯამება</h1>
+                    <p style="color: #666; margin-top: 5px;" id="currentDateDisplay">თარიღი: ...</p>
+                </div>
+                <button class="btn-pdf" onclick="downloadPDF()" data-html2canvas-ignore="true">
+                    <i class="fas fa-file-pdf"></i> PDF გადმოწერა
+                </button>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table id="summaryTable">
+                    <thead>
+                        <tr id="tableHeader">
+                            <th>მოსწავლე</th>
+                            <!-- Criteria headers will be injected -->
+                            <th class="total-col">სულ</th>
+                            <th class="month-total-col">თვის ჯამი</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (!localStorage.getItem('currentUser')) window.location.href = "login.html";
+
+        const validNames = [
+            "ლუკა ლანჩავა", "ქეთი ბაიდაური", "ირაკლი გერაძე", "ზურაბ შენგელია", "ნიკა კანკია",
+            "ნიკა ნადირაძე", "დაჩი თეთრაძე", "ბაჩო ბოჯაძე", "დემეტრე ბაკურიძე", "ილია ტაბატაძე",
+            "გიორგი ზოზიაშვილი", "გიორგი კოპალეიშვილი", "გიორგი მეგრელი", "ლუკა ბენდელიანი",
+            "ლუკა ჩოჩუა", "ნიკა ცაავა", "ნინი ჯორბენაძე", "ვატო ტაბატაძე", "თამთა ბიწაძე",
+            "დავით დობორჯგინიძე"
+        ];
+
+        const criteria = [
+            "დასწრება", "კამერა", "აქტიურობა", 
+            "პასუხი N1", "პასუხი N2", "პასუხი N3", "პასუხი N4", 
+            "დახმარება", "CW 1", "CW 2", "CW 3"
+        ];
+
+        const currentDay = localStorage.getItem('currentDay');
+        document.getElementById('currentDateDisplay').textContent = `თარიღი: ${currentDay}`;
+
+        // Setup Header
+        const headerRow = document.getElementById('tableHeader');
+        // Insert criteria headers before the last 'Total' column
+        const totalTh = headerRow.querySelector('.total-col');
+        criteria.forEach(c => {
+            const th = document.createElement('th');
+            th.textContent = c;
+            headerRow.insertBefore(th, totalTh);
+        });
+
+        // Load Data
+        const allData = JSON.parse(localStorage.getItem('studentsData')) || {};
+        const students = allData[currentDay] || [];
+        const tbody = document.getElementById('tableBody');
+
+        // Calculate Monthly Totals
+        const currentMonthPrefix = currentDay.substring(0, 7); // e.g. "2024-05"
+        const monthlyTotals = {};
+
+        Object.keys(allData).forEach(dateKey => {
+            if (dateKey.startsWith(currentMonthPrefix)) {
+                const dayStudents = allData[dateKey];
+                dayStudents.forEach(s => {
+                    if (!monthlyTotals[s.name]) monthlyTotals[s.name] = 0;
+                    monthlyTotals[s.name] += (s.totalAura || 0);
+                });
+            }
+        });
+
+        // Calculate Top 3 Leaders
+        const leaders = Object.entries(monthlyTotals)
+            .map(([name, score]) => ({ name, score }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3);
+
+        const leadersGrid = document.getElementById('leadersGrid');
+        const topCard = document.getElementById('topStudentsCard');
+        
+        if (leaders.length > 0 && leaders[0].score > 0) {
+            topCard.style.display = 'block';
+            leadersGrid.innerHTML = '';
+            leaders.forEach((l, index) => {
+                const rank = index + 1;
+                let icon = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : '🥉');
+                let crownHtml = rank === 1 ? '<div class="crown">👑</div>' : '';
+                
+                leadersGrid.innerHTML += `
+                    <div class="leader-card rank-${rank}">
+                        ${crownHtml}
+                        <span class="leader-icon">${icon}</span>
+                        <div class="leader-name">${l.name}</div>
+                        <div class="leader-score">${l.score}</div>
+                    </div>
+                `;
+            });
+        }
+
+        students.forEach(s => {
+            if (!validNames.includes(s.name)) return;
+
+            const tr = document.createElement('tr');
+            let rowHtml = `<td>${s.name}</td>`;
+            const evals = s.evaluation || {};
+            
+            criteria.forEach((_, index) => {
+                const val = evals[index];
+                let display = val === 'v' ? '<span class="check-icon">15</span>' : (val === 'x' ? '<span class="cross-icon">0</span>' : '-');
+                rowHtml += `<td>${display}</td>`;
+            });
+
+            rowHtml += `<td class="total-col">${s.totalAura || 0}</td>`;
+            rowHtml += `<td class="month-total-col">${monthlyTotals[s.name] || 0}</td>`;
+            tr.innerHTML = rowHtml;
+            tbody.appendChild(tr);
+        });
+
+        function downloadPDF() {
+            const element = document.getElementById('pdfContent');
+            const opt = {
+                margin: 10,
+                filename: `auras_${currentDay}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        function toggleDropdown(e) {
+            e.preventDefault();
+            document.querySelector('.dropdown-content').classList.toggle('show');
+        }
+        window.onclick = function(e) {
+            if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>მოსწავლის შეფასება</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --card-bg: #ffffff; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        
+        /* Navigation Menu */
+        .nav-menu { display: flex; gap: 10px; margin: 0 auto 20px auto; max-width: 800px; background: var(--card-bg); padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); align-items: center; position: relative; z-index: 50; }
+        .nav-scroll { display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; }
+        .nav-scroll::-webkit-scrollbar { display: none; }
+        .nav-link { text-decoration: none; color: var(--text); padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .nav-link:hover, .nav-link.active { background: var(--primary); color: white; }
+        
+        /* Dropdown */
+        .dropdown { position: relative; margin-left: 0; }
+        .dropdown-content { display: none; position: absolute; top: 100%; right: 0; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; z-index: 100; padding: 5px; border: 1px solid #eee; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content .nav-link { width: 100%; display: flex; border-radius: 8px; margin-bottom: 2px; }
+        .dropdown-btn { cursor: pointer; background: #f3f4f6; color: var(--text); }
+        .dropdown-btn:hover { background: #e5e7eb; }
+
+        .eval-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; color: var(--primary); font-size: 1.8rem; margin-bottom: 5px; }
+        .subtitle { color: #6b7280; margin-bottom: 30px; font-size: 1rem; }
+
+        .eval-table { width: 100%; border-collapse: collapse; }
+        .eval-table th { text-align: left; padding: 15px; color: #4b5563; border-bottom: 2px solid #e5e7eb; }
+        .eval-table td { padding: 12px 15px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+        .eval-table tr:last-child td { border-bottom: none; }
+        
+        .criteria-name { font-weight: 600; color: var(--text); }
+        
+        .btn-option {
+            width: 40px; height: 40px; border-radius: 50%; border: 2px solid #e5e7eb; background: white; cursor: pointer; transition: all 0.2s; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; margin-left: 10px; color: #9ca3af;
+        }
+        
+        .btn-v:hover { border-color: #10b981; color: #10b981; }
+        .btn-v.active { background: #10b981; border-color: #10b981; color: white; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); transform: scale(1.1); }
+
+        .btn-x:hover { border-color: #ef4444; color: #ef4444; }
+        .btn-x.active { background: #ef4444; border-color: #ef4444; color: white; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3); transform: scale(1.1); }
+
+        .result-section { margin-top: 30px; padding-top: 20px; border-top: 2px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, var(--primary), #818cf8); color: white; border: none; padding: 12px 30px; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; display: flex; align-items: center; gap: 10px;
+        }
+        .btn-calculate:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3); }
+
+        .aura-display { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+        .aura-value { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-menu">
+            <div class="nav-scroll">
+                <a href="index.html" class="nav-link"><i class="fas fa-home"></i> მთავარი</a>
+                <a href="students_db.html" class="nav-link active"><i class="fas fa-users"></i> მოსწავლეები</a>
+                <a href="teacher_assignments.html" class="nav-link"><i class="fas fa-book-open"></i> დავალებები</a>
+                <a href="schedule.html" class="nav-link"><i class="fas fa-calendar-alt"></i> ცხრილი</a>
+                <a href="statistics.html" class="nav-link"><i class="fas fa-chart-pie"></i> სტატისტიკა</a>
+            </div>
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-btn" onclick="toggleDropdown(event)"><i class="fas fa-bars"></i> მეტი <i class="fas fa-chevron-down" style="font-size: 0.8em; margin-left: 5px;"></i></a>
+                <div class="dropdown-content">
+                    <a href="reports.html" class="nav-link"><i class="fas fa-file-alt"></i> რეპორტები</a>
+                    <a href="aura_summary.html" class="nav-link"><i class="fas fa-star"></i> აურების შეჯამება</a>
+                    <a href="activity_log.html" class="nav-link"><i class="fas fa-history"></i> აქტივობა</a>
+                    <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> შეტყობინებები</a>
+                    <a href="profile.html" class="nav-link"><i class="fas fa-user"></i> პროფილი</a>
+                    <a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> პარამეტრები</a>
+                    <a href="help.html" class="nav-link"><i class="fas fa-question-circle"></i> დახმარება</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="eval-card">
+            <h1 id="studentName">მოსწავლე</h1>
+            <div class="subtitle" id="evalDate">თარიღი</div>
+
+            <table class="eval-table">
+                <thead>
+                    <tr>
+                        <th>კრიტერიუმი</th>
+                        <th style="text-align: right;">შეფასება (V / X)</th>
+                    </tr>
+                </thead>
+                <tbody id="criteriaList">
+                    <!-- Criteria will be injected here -->
+                </tbody>
+            </table>
+
+            <div class="result-section">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="number" id="extraAura" placeholder="ბონუსი" style="padding: 10px; border: 1px solid #ddd; border-radius: 8px; width: 100px;">
+                    <button class="btn-calculate" onclick="calculateAura()"><i class="fas fa-calculator"></i> აურების შეჯამება</button>
+                </div>
+                <div class="aura-display">ჯამური აურა: <span id="auraValue" class="aura-value">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (!localStorage.getItem('currentUser')) window.location.href = "login.html";
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = parseInt(urlParams.get('id'));
+        const date = urlParams.get('date');
+
+        const criteria = [
+            "დასწრება", "კამერა", "აქტიურობა", 
+            "პასუხი N1", "პასუხი N2", "პასუხი N3", "პასუხი N4", 
+            "დახმარება", "Class Work 1", "Class Work 2", "Class Work 3"
+        ];
+
+        // Load Data
+        const allData = JSON.parse(localStorage.getItem('studentsData')) || {};
+        const dayData = allData[date] || [];
+        const student = dayData.find(s => s.id === studentId);
+
+        if (student) {
+            document.getElementById('studentName').textContent = student.name;
+            document.getElementById('evalDate').textContent = date;
+            
+            // Load saved evaluation or empty object
+            const savedEval = student.evaluation || {};
+            
+            const tbody = document.getElementById('criteriaList');
+            criteria.forEach((crit, index) => {
+                const row = document.createElement('tr');
+                const status = savedEval[index] || null; // 'v', 'x', or null
+                
+                row.innerHTML = `
+                    <td class="criteria-name">${crit}</td>
+                    <td style="text-align: right;">
+                        <button class="btn-option btn-v ${status === 'v' ? 'active' : ''}" onclick="toggleStatus(this, ${index}, 'v')"><i class="fas fa-check"></i></button>
+                        <button class="btn-option btn-x ${status === 'x' ? 'active' : ''}" onclick="toggleStatus(this, ${index}, 'x')"><i class="fas fa-times"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            if(student.totalAura) document.getElementById('auraValue').textContent = student.totalAura;
+            if(student.extraAura) document.getElementById('extraAura').value = student.extraAura;
+        }
+
+        function toggleStatus(btn, index, type) {
+            const parent = btn.parentElement;
+            const btns = parent.querySelectorAll('.btn-option');
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function calculateAura() {
+            let totalAura = 0;
+            const evaluation = {};
+            const rows = document.querySelectorAll('#criteriaList tr');
+
+            rows.forEach((row, index) => {
+                if (row.querySelector('.btn-v.active')) {
+                    totalAura += 15;
+                    evaluation[index] = 'v';
+                } else if (row.querySelector('.btn-x.active')) {
+                    evaluation[index] = 'x';
+                }
+            });
+
+            const extraInput = document.getElementById('extraAura');
+            const extra = parseInt(extraInput.value) || 0;
+            totalAura += extra;
+
+            document.getElementById('auraValue').textContent = totalAura;
+            
+            // Save to DB
+            if (student) {
+                student.evaluation = evaluation;
+                student.totalAura = totalAura;
+                student.extraAura = extra;
+                localStorage.setItem('studentsData', JSON.stringify(allData));
+                alert(`შენახულია! სულ აურა: ${totalAura}`);
+            }
+        }
+
+        function toggleDropdown(e) {
+            e.preventDefault();
+            document.querySelector('.dropdown-content').classList.toggle('show');
+        }
+        window.onclick = function(e) {
+            if (!e.target.matches('.dropdown-btn') && !e.target.closest('.dropdown-btn')) {
+                const dropdowns = document.getElementsByClassName("dropdown-content");
+                for (let i = 0; i < dropdowns.length; i++) {
+                    if (dropdowns[i].classList.contains('show')) dropdowns[i].classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

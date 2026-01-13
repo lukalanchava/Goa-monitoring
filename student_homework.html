@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>დავალებები</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --text: #1f2937; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .back-btn { text-decoration: none; color: var(--text); font-size: 1.2rem; background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .back-btn:hover { transform: scale(1.1); }
+        .task-card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid var(--primary); }
+        .task-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 5px; }
+        .task-meta { font-size: 0.9rem; color: #666; margin-bottom: 10px; }
+        .btn-upload { background: var(--primary); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+        .filter-bar { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+        .filter-btn { padding: 8px 16px; border-radius: 20px; border: 1px solid #ddd; background: white; cursor: pointer; white-space: nowrap; }
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="student_dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1>მიმდინარე დავალებები</h1>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active">ყველა</button>
+            <button class="filter-btn">Python</button>
+            <button class="filter-btn">Web Dev</button>
+            <button class="filter-btn">Algorithms</button>
+        </div>
+
+        <div id="tasksContainer">
+            <!-- Tasks injected via JS -->
+        </div>
+    </div>
+    <script>
+        const currentStudent = localStorage.getItem('currentStudent');
+        if (!currentStudent) window.location.href = "student_login.html";
+
+        const homeworks = JSON.parse(localStorage.getItem('homeworkData')) || [];
+        const container = document.getElementById('tasksContainer');
+        const submissions = JSON.parse(localStorage.getItem('homeworkSubmissions')) || {};
+
+        if (homeworks.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#666;">მიმდინარე დავალებები არ არის.</p>';
+        } else {
+            homeworks.forEach(hw => {
+                const studentSubs = submissions[currentStudent] || {};
+                const submittedLink = studentSubs[hw.id];
+                
+                let actionBtn = `<button class="btn-upload" onclick="uploadHomework(${hw.id})"><i class="fas fa-upload"></i> ატვირთვა</button>`;
+                
+                if (submittedLink) {
+                    actionBtn = `<a href="${submittedLink}" target="_blank" class="btn-upload" style="background:#10b981; text-decoration:none; display:inline-block; text-align:center;"><i class="fas fa-check"></i> ატვირთულია</a>`;
+                }
+
+                container.innerHTML += `
+                    <div class="task-card">
+                        <div class="task-title">${hw.subject}: ${hw.title}</div>
+                        <div class="task-meta"><i class="far fa-clock"></i> ვადა: ${hw.date}</div>
+                        <p>${hw.desc}</p>
+                        <div style="margin-top:10px;">${actionBtn}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function uploadHomework(id) {
+            const link = prompt("გთხოვთ შეიყვანოთ დავალების ბმული (GitHub, Drive ან სხვა):");
+            if (link && link.trim() !== "") {
+                const allSubs = JSON.parse(localStorage.getItem('homeworkSubmissions')) || {};
+                if (!allSubs[currentStudent]) allSubs[currentStudent] = {};
+                
+                allSubs[currentStudent][id] = link;
+                localStorage.setItem('homeworkSubmissions', JSON.stringify(allSubs));
+                
+                alert("დავალება წარმატებით აიტვირთა!");
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
